@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect · Cloud Data Centre Twin</title>
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body class="app">
+  <canvas id="twin" tabindex="-1" aria-label="3D view of the cloud"></canvas>
+  <div class="floor" aria-hidden="true"></div>
+
+  <aside class="shell">
+    <div class="shell-top">
+      <a class="brand" href="index.html">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path style="fill:var(--brand-ink)" d="M8 4H30V18H14V22H30V36H14V40H30V54H8Z"/><rect style="fill:var(--brand-ink)" x="10" y="56" width="10" height="4"/>
+          <g style="fill:none;stroke:var(--accent);stroke-width:3.5"><rect x="35.75" y="5.75" width="18.5" height="10.5"/><rect x="35.75" y="23.75" width="18.5" height="10.5"/><rect x="35.75" y="41.75" width="18.5" height="10.5"/></g>
+          <g style="fill:var(--accent)"><rect x="52.5" y="18" width="3.5" height="4"/><rect x="52.5" y="36" width="3.5" height="4"/><rect x="44" y="56.5" width="10" height="3.5"/></g>
+        </svg><span class="wordmark">Cloud Data Centre <b>Twin</b></span></a>
+      <a href="index.html">About</a>
+    </div>
+
+    <section id="formView">
+      <h1>Connect to your cloud</h1>
+      <p class="lede">An admin account sees every host and VM. A reader role with access to all projects is enough to watch.</p>
+      <p class="form-error" role="alert" hidden></p>
+
+      <form id="connect" novalidate autocomplete="on">
+        <label class="field"><span>Identity (Keystone) URL</span>
+          <input name="keystoneUrl" type="url" required placeholder="https://cloud.example.org:5000/v3" spellcheck="false" autocapitalize="off"></label>
+
+        <div class="field">
+          <span class="label" id="methodLabel">Sign in with</span>
+          <div class="seg" role="radiogroup" aria-labelledby="methodLabel">
+            <label><input type="radio" name="method" value="appcred" checked><span>Application credential</span></label>
+            <label><input type="radio" name="method" value="password"><span>Username and password</span></label>
+          </div>
+        </div>
+
+        <div data-method="appcred">
+          <label class="field"><span>Credential ID</span><input name="applicationCredentialId" type="text" required spellcheck="false" autocapitalize="off" autocomplete="username"></label>
+          <label class="field"><span>Secret</span><input name="applicationCredentialSecret" type="password" required autocomplete="current-password"></label>
+        </div>
+        <div data-method="password" hidden>
+          <div class="pair">
+            <label class="field"><span>Username</span><input name="username" type="text" required spellcheck="false" autocapitalize="off" autocomplete="username"></label>
+            <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password"></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span>Project</span><input name="project" type="text" placeholder="blank for system scope" spellcheck="false" autocapitalize="off"></label>
+            <label class="field"><span>User domain</span><input name="userDomain" type="text" value="Default" spellcheck="false" autocapitalize="off"></label>
+          </div>
+          <label class="field"><span>Project domain</span><input name="projectDomain" type="text" value="Default" spellcheck="false" autocapitalize="off"></label>
+        </div>
+
+        <label class="drop" id="drop">
+          <input type="file" id="openrc" accept=".sh,.txt,text/plain,application/x-sh">
+          <b>Drop an openrc file here</b> or choose one. In Horizon it's under API Access, Download OpenStack RC File.
+        </label>
+
+        <label class="check"><input type="checkbox" name="readOnly"><span>Read-only: look, but never change anything</span></label>
+        <label class="check"><input type="checkbox" name="confirmActions" checked><span>Ask before every change to the cloud</span></label>
+        <label class="check"><input type="checkbox" name="remember"><span>Remember the secret in this browser</span></label>
+
+        <details class="more">
+          <summary>More options</summary>
+          <label class="field"><span>Nova URL</span><input name="novaUrl" type="url" placeholder="found in the service catalog" spellcheck="false"></label>
+          <div class="pair">
+            <label class="field"><span>Region</span><input name="region" type="text" placeholder="any" spellcheck="false"></label>
+            <label class="field"><span>Endpoint interface</span>
+              <select name="endpointInterface"><option>public</option><option>internal</option><option>admin</option></select></label>
+          </div>
+          <label class="field"><span>Power feed URL</span><input name="powerUrl" type="url" placeholder="optional" spellcheck="false"></label>
+          <label class="field"><span>CPU usage URL</span><input name="usageUrl" type="url" placeholder="optional: JSON map or a Prometheus query" spellcheck="false"></label>
+          <label class="field"><span>Events URL</span><input name="eventsUrl" type="url" placeholder="optional: tools/nova_events_bridge.py" spellcheck="false"></label>
+          <div class="pair">
+            <label class="field"><span>CPU allocation ratio</span><input name="cpuAllocationRatio" type="number" step="0.1" min="0.1" value="16"></label>
+            <label class="field"><span>RAM allocation ratio</span><input name="ramAllocationRatio" type="number" step="0.1" min="0.1" value="1.5"></label>
+          </div>
+          <div class="pair">
+            <label class="field"><span>Servers per rack</span><input name="hostsPerRack" type="number" step="1" min="1" value="10"></label>
+            <label class="field"><span>Hot inlet (°C)</span><input name="hotInletC" type="number" step="0.5" min="1" value="27"></label>
+          </div>
+          <label class="check"><input type="checkbox" name="playIntro" checked><span>Play the opening sequence</span></label>
+          <label class="check"><input type="checkbox" name="allowInsecureHttp"><span>Allow plain http to other machines (sends the token unencrypted)</span></label>
+        </details>
+
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Connect</button>
+          <button class="btn btn-text" type="button" id="demo">Use the demo cloud</button>
+        </div>
+        <p class="note" id="note" hidden></p>
+        <p class="fine">Secrets stay in this browser. They're saved only if you tick Remember.</p>
+      </form>
+    </section>
+
+    <section id="progressView" hidden aria-live="polite">
+      <h1 id="progressTitle">Connecting</h1>
+      <ol class="steps" id="steps"></ol>
+      <div class="fail" id="fail" hidden>
+        <p class="fail-msg" id="failMsg"></p>
+        <p class="fail-hint" id="failHint"></p>
+        <div class="actions">
+          <button class="btn btn-primary" type="button" id="retry">Try again</button>
+          <button class="btn btn-ghost" type="button" id="back">Back to settings</button>
+        </div>
+        <p class="fine">Enter tries again. Esc goes back.</p>
+      </div>
+    </section>
+  </aside>
+
+  <div class="engine" id="engine" role="status"><span>3D engine</span><span id="enginePct">0%</span><i><b></b></i></div>
+
+  <script src="js/app.js" type="module"></script>
+</body>
+</html>

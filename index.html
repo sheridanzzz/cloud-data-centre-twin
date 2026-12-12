@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Data Centre Twin: your OpenStack cloud as a live 3D data hall</title>
+  <meta name="description" content="A live 3D twin of an OpenStack cloud. See every VM in the rack where it runs, drag it to live-migrate, and plan consolidation and maintenance before anything changes.">
+  <meta name="theme-color" content="#0B0D10">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/site.css">
+  <script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 64 64">
+      <path style="fill:var(--brand-ink)" d="M8 4H30V18H14V22H30V36H14V40H30V54H8Z"/><rect style="fill:var(--brand-ink)" x="10" y="56" width="10" height="4"/>
+      <g style="fill:none;stroke:var(--accent);stroke-width:3.5"><rect x="35.75" y="5.75" width="18.5" height="10.5"/><rect x="35.75" y="23.75" width="18.5" height="10.5"/><rect x="35.75" y="41.75" width="18.5" height="10.5"/></g>
+      <g style="fill:var(--accent)"><rect x="52.5" y="18" width="3.5" height="4"/><rect x="52.5" y="36" width="3.5" height="4"/><rect x="44" y="56.5" width="10" height="3.5"/></g>
+    </symbol>
+  </svg>
+
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span class="wordmark">Cloud Data Centre <b>Twin</b></span></a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#connect">How it connects</a>
+        <a href="#features">What it does</a>
+        <a href="#research">Research</a>
+        <a href="https://github.com/sheridanzzz/DigitalTwin_cloudDataCenter">GitHub</a>
+      </nav>
+      <a class="btn btn-primary" href="app.html">Open the twin</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <div>
+          <h1>Every VM in your cloud, in the rack where it runs.</h1>
+          <p class="lede">Cloud Data Centre Twin turns an OpenStack cloud into a live 3D data hall. Drag a VM onto another server and Nova live-migrates it. Plan a consolidation or a maintenance window and see the moves and the watts before anything changes.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="app.html">Open the twin</a>
+            <a class="btn btn-ghost" href="app.html#demo">Try the demo cloud</a>
+          </div>
+          <p class="hero-meta mono">Keystone v3 · application credentials · openrc import · read-only mode</p>
+        </div>
+
+        <div class="demo" data-rack>
+          <p class="demo-label mono">Try it: drag a VM to another server</p>
+          <div class="rack" role="group" aria-label="A rack of six servers. VMs are buttons: choose one, then choose a server to move it to.">
+            <div class="rack-cap mono"><span>Rack A</span><span class="readout"><output data-power>0 W</output><output data-on>6 of 6 on</output></span></div>
+            <div class="servers"></div>
+          </div>
+          <div class="demo-under">
+            <div class="demo-foot">
+              <button class="btn btn-ghost" type="button" data-plan>Plan consolidation</button>
+              <button class="btn btn-text" type="button" data-reset>Reset</button>
+              <p class="demo-log" aria-live="polite"></p>
+            </div>
+            <div class="confirm" hidden></div>
+          </div>
+          <div class="tip" role="tooltip"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="connect">
+      <div class="wrap split">
+        <div data-reveal>
+          <h2>From an openrc file to a walkable rack.</h2>
+          <p class="lede">Paste an application credential or drop the openrc file Horizon gives you. The twin signs in, finds Nova in the service catalog on its own, reads every hypervisor and server, and builds the room while you watch.</p>
+          <p>If a step fails, it says which one and what to check: the password, the admin role, the URL, or a firewall in the way. Secrets stay in your browser and are only saved if you tick Remember.</p>
+        </div>
+        <div class="console" data-reveal style="--i:1">
+          <div class="console-head">
+            <h3>Connecting to cloud.example.org</h3>
+            <button class="btn btn-text" type="button" data-replay-again>Replay</button>
+          </div>
+          <ol class="steps" data-replay>
+            <li><span class="st"></span><span>Signing in to cloud.example.org as admin<span class="detail">token valid until 18:52</span></span></li>
+            <li><span class="st"></span><span>Finding Nova in the service catalog<span class="detail">https://cloud.example.org:8774/v2.1</span></span></li>
+            <li><span class="st"></span><span>Reading hypervisors<span class="detail">8 found</span></span></li>
+            <li><span class="st"></span><span>Reading flavors<span class="detail">5 found</span></span></li>
+            <li><span class="st"></span><span>Reading servers<span class="detail">50 found</span></span></li>
+            <li><span class="st"></span><span>Reading projects<span class="detail">4 found</span></span></li>
+            <li><span class="st"></span><span>Reading the power feed<span class="detail">7 readings</span></span></li>
+            <li><span class="st"></span><span>Reading the CPU usage feed<span class="detail">44 VMs</span></span></li>
+            <li><span class="st"></span><span>Building the 3D scene<span class="detail">1 rack, 8 servers, 51 VMs</span></span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="features">
+      <div class="wrap">
+        <div class="features-head" data-reveal>
+          <h2>Look first. Then move things.</h2>
+          <p class="lede">Built for the people who run the cloud: what's where, what's wrong, and what a change will cost, in the place it happens.</p>
+        </div>
+
+        <div class="feature" data-reveal>
+          <div class="shot"><img src="img/screenshots/twin-consolidation-plan.jpg" width="2400" height="1500" loading="lazy" alt="The twin showing a consolidation plan: VMs marked to move and servers marked to power off, with the saving in watts."></div>
+          <div>
+            <h3>What-if, before Nova hears about it</h3>
+            <p>Press W and every change becomes a plan. Consolidation packs VMs onto fewer servers and prices it in moves and watts, using a power model fitted to your own power feed. Maintenance empties a host the same way. Nothing reaches the cloud until you apply it.</p>
+          </div>
+        </div>
+
+        <div class="feature flip" data-reveal>
+          <div class="shot"><img src="img/screenshots/twin-racks-alerts.jpg" width="2400" height="1500" loading="lazy" alt="Three racks with an alerts panel listing a down hypervisor, a VM in error, a server drawing too much power and an over-committed host."></div>
+          <div>
+            <h3>Problems have a place</h3>
+            <p>A hypervisor that's down, a VM stuck in ERROR, a server drawing too much power, a host over-committed past your ratios. Each alert names its server. Click it and the camera flies to the rack.</p>
+          </div>
+        </div>
+
+        <div class="wide" data-reveal>
+          <div class="shot"><img src="img/screenshots/twin-racks-open.jpg" width="2400" height="1500" loading="lazy" alt="Three open racks in the twin, servers pulled out to show their VMs as coloured blocks."></div>
+          <div class="wide-cap">
+            <h3>One room, however many racks</h3>
+            <p>Hosts fill racks in name order, or follow the layout you give it. Servers slide out to show their VMs as blocks sized by flavor and coloured by project. Scroll to zoom, drag to orbit, double-click a server to look inside.</p>
+          </div>
+        </div>
+
+        <div class="spec">
+          <div data-reveal>
+            <h3>Specifications</h3>
+            <dl class="sheet">
+              <div><dt>Identity</dt><dd>Keystone v3 with a password or an application credential, or an imported openrc file</dd></div>
+              <div><dt>Compute</dt><dd>Hypervisors, flavors, servers and projects from Nova, found through the service catalog</dd></div>
+              <div><dt>Actions</dt><dd>Live and cold migration, power on and off, maintenance that empties a host</dd></div>
+              <div><dt>Planning</dt><dd>What-if mode and consolidation, priced with a power model fitted to your feed</dd></div>
+              <div><dt>Live data</dt><dd>Polls every 5 seconds, or follows Nova's notifications through a RabbitMQ bridge</dd></div>
+              <div><dt>Safety</dt><dd>Read-only mode, a confirmation for every change, and https for anything off this machine</dd></div>
+              <div><dt>Scale</dt><dd>65 fps with 200 servers and 1,258 VMs on a Mac, thanks to level of detail</dd></div>
+              <div><dt>Runs on</dt><dd>macOS, and any current browser with WebGL</dd></div>
+            </dl>
+          </div>
+          <figure class="closeup" data-reveal style="--i:1">
+            <div class="shot"><img src="img/screenshots/twin-servers-closeup.jpg" width="2400" height="1500" loading="lazy" alt="Close-up of two servers pulled out of a rack: VMs as coloured blocks on the board, and front panels showing power draw and inlet temperature."></div>
+            <figcaption>Readable without colour: LED blink codes and each server's front display say what the colours say.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="research" id="research">
+      <div class="wrap">
+        <p class="research-label mono" data-reveal>Research</p>
+        <div data-reveal style="--i:1">
+          <p class="research-text">The twin started as a 2021 research paper on digital twins for cloud data centres. This version keeps the idea and makes it something you can point at your own OpenStack.</p>
+          <div class="cta-row">
+            <a class="btn btn-ghost" href="https://arxiv.org/abs/2108.06123">Read the paper on arXiv</a>
+            <a class="btn btn-text" href="https://github.com/sheridanzzz/DigitalTwin_cloudDataCenter">Source on GitHub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="wrap" data-reveal>
+        <h2>Point it at your cloud.</h2>
+        <p>You need a Keystone URL and an application credential, or the openrc file from Horizon. An admin account sees every host; a reader role is enough to watch.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="app.html">Open the twin</a>
+          <a class="btn btn-ghost" href="app.html#demo">Try the demo cloud</a>
+        </div>
+        <p class="snippet">Browsers can't call most OpenStack clouds directly. Run the proxy beside this page:<br><code>python3 tools/cloud_proxy.py https://cloud.example.org:5000</code></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><span class="wordmark">Cloud Data Centre <b>Twin</b></span></a>
+      <span>Unity, OpenStack Nova and Keystone v3</span>
+      <span class="right"><a href="https://arxiv.org/abs/2108.06123">Paper</a><a href="https://github.com/sheridanzzz/DigitalTwin_cloudDataCenter">GitHub</a></span>
+    </div>
+  </footer>
+
+  <script src="js/landing.js" type="module"></script>
+</body>
+</html>

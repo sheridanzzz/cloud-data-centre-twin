@@ -1,0 +1,22 @@
+{
+  "keystoneUrl": "http://127.0.0.1:8771/v3",
+  "novaUrl": "",
+  "powerUrl": "http://127.0.0.1:9000/",
+  "usageUrl": "http://127.0.0.1:9000/usage",
+  "eventsUrl": "http://127.0.0.1:9000/events",
+  "username": "admin",
+  "password": "demo",
+  "userDomain": "Default",
+  "project": "admin",
+  "projectDomain": "Default",
+  "applicationCredentialId": "",
+  "applicationCredentialSecret": "",
+  "cpuAllocationRatio": 1.5,
+  "ramAllocationRatio": 1.0,
+  "hostsPerRack": 10,
+  "racks": [],
+  "playIntro": true,
+  "readOnly": false,
+  "confirmActions": true,
+  "hotInletC": 27
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" shape-rendering="geometricPrecision">
+  <title>Cloud Data Centre Twin — Mirrored Rack (1-Colour Black)</title>
+  <path fill="#0F1216" d="M 8 4 H 30 V 18 H 14 V 22 H 30 V 36 H 14 V 40 H 30 V 54 H 8 Z" />
+  <rect x="10" y="56" width="10" height="4" fill="#0F1216" />
+  <rect x="35.75" y="5.75" width="18.5" height="10.5" fill="none" stroke="#0F1216" stroke-width="3.5" />
+  <rect x="35.75" y="23.75" width="18.5" height="10.5" fill="none" stroke="#0F1216" stroke-width="3.5" />
+  <rect x="35.75" y="41.75" width="18.5" height="10.5" fill="none" stroke="#0F1216" stroke-width="3.5" />
+  <rect x="52.5" y="18" width="3.5" height="4" fill="#0F1216" />
+  <rect x="52.5" y="36" width="3.5" height="4" fill="#0F1216" />
+  <rect x="44" y="56.5" width="10" height="3.5" fill="#0F1216" />
+</svg>

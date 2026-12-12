@@ -1,0 +1,4 @@
+# Unity writes its own page next to the build; the site has app.html instead
+unity/index.html
+unity/TemplateData/
+.DS_Store
