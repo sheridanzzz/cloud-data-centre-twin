@@ -18,7 +18,7 @@ Only `transform`, `opacity`, `clip-path` and SVG strokes animate. Nothing hijack
 
 ## Storyboard
 
-1. **Header.** Wordmark, five section links, an outlined "Open twin" action. A menu button under 960 px.
+1. **Header.** Wordmark, four section links and GitHub, an outlined "Open twin" action. A menu button under 960 px.
 2. **Hero (Option A).** "Your cloud, rack by rack." with two actions: open the twin, or try the rack. Rack A on the right is a registered two-layer render. Server compute4 slides out on load, a callout names `research-ml-19`, and the LEDs blink. A rail below links down to the migration ("Follow this VM") and labels Rack A, compute4 and its 3 VMs.
 3. **Follow a VM across hosts (Option B).** A centred schematic: two axonometric racks, the route between them and the teal VM block. Play moves the VM from compute4 to compute2 and updates the labels, arrows and spoken status. This explains a live migration and calls no API.
 4. **Try the rack.** Six hosts and 21 VMs (84 vCPU) from the twin's demo. Drag a VM, or select it with the keyboard and choose a host. Capacity is checked, every move asks for confirmation, and Reset starts over. Plan consolidation packs the VMs, switches off the hosts it empties and prices it with the twin's fitted model: 93 W per active host plus 5.9 W per vCPU. The sample run makes 8 moves and switches off 3 hosts, taking 1,054 W to 775 W.
