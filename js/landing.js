@@ -18,32 +18,30 @@ if(toggle)toggle.onclick=()=>{
  toggle.setAttribute('aria-expanded',String(!state));
  $('span',toggle).textContent=state?'Open server':'Close server';
 };
-const play=$('.travel');
-if(play){
- const graphic=play.closest('.schematic');
- const hosts=all('.pin b',graphic).map(el=>el.textContent);
- const name=$('.who',graphic).firstChild.textContent.trim();
- const pkg=$('.package'), label=$('span',play), status=$('.playbox [role=status]');
+// ponytail: loops only while the diagram is on screen; stops in hidden tabs and with reduced motion.
+const graphic=$('.schematic');
+if(graphic){
+ const pkg=$('.package',graphic);
  const ends=['translate(-415px,15px) scale(.43)','translate(351px,46px) scale(.43)'];
- let source=0,started=false;
- play.onclick=async()=>{
-  if(play.getAttribute('aria-disabled')==='true')return;
-  play.setAttribute('aria-disabled','true');
-  const route=[ends[0],'translate(-247px,94px) scale(.62)','translate(-69px,10px) scale(.9)','translate(0,0) scale(1)','translate(69px,10px) scale(.9)','translate(247px,94px) scale(.62)',ends[1]];
-  if(source)route.reverse();
-  if(!reduced.matches){
+ const route=[ends[0],'translate(-247px,94px) scale(.62)','translate(-69px,10px) scale(.9)','translate(0,0) scale(1)','translate(69px,10px) scale(.9)','translate(247px,94px) scale(.62)',ends[1]];
+ const live=()=>graphic.classList.contains('visible');
+ let source=0,started=false,running=false;
+ graphic.loop=async()=>{
+  if(running||!live())return;
+  running=true;
+  await sleep(started?0:900);
+  while(live()){
    if(!started)await pkg.animate([{opacity:1},{opacity:0}],{duration:150,easing}).finished;
-   await pkg.animate(route.map((transform,i)=>({transform,opacity:i===0&&!started?0:1})),{duration:800,easing:'cubic-bezier(.45,0,.25,1)'}).finished;
+   await pkg.animate((source?[...route].reverse():route).map((transform,i)=>({transform,opacity:i||started?1:0})),{duration:800,easing:'cubic-bezier(.45,0,.25,1)'}).finished;
+   source=1-source;
+   started=true;
+   pkg.style.transform=ends[source];
+   graphic.classList.toggle('return-trip',Boolean(source));
+   $('.from span',graphic).textContent=source?'Empty slot':'Current host';
+   $('.to span',graphic).textContent=source?'Current host':'Empty slot';
+   await sleep(1600);
   }
-  source=1-source;
-  started=true;
-  pkg.style.transform=ends[source];
-  label.textContent='Move to '+hosts[1-source];
-  graphic.classList.toggle('return-trip',Boolean(source));
-  $('.from span').textContent=source?'Empty slot':'Current host';
-  $('.to span').textContent=source?'Current host':'Empty slot';
-  status.textContent=name+' is now on '+hosts[source]+'.';
-  play.removeAttribute('aria-disabled');
+  running=false;
  };
 }
 const choices=all('.choices button'),frames=all('.captures figure');
@@ -66,7 +64,7 @@ async function discover(){
 }
 $('.replay').onclick=discover;
 const motion=all('[data-animate]');
-const visibility=()=>motion.forEach(m=>m.classList.toggle('visible',!!m.inView&&!document.hidden&&!reduced.matches));
+const visibility=()=>{motion.forEach(m=>m.classList.toggle('visible',!!m.inView&&!document.hidden&&!reduced.matches));graphic?.loop?.()};
 const observe=new IntersectionObserver(entries=>{
  for(const e of entries){
   const el=e.target;el.inView=e.isIntersecting;

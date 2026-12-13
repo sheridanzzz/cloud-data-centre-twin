@@ -102,23 +102,19 @@ footer>span{font:12px var(--mono);color:var(--dim);margin-right:auto}
 .blueprint p{margin:20px auto 0;font-size:clamp(17px,1.34vw,21px)}
 .schematic{position:relative;width:100%;margin:16px auto 44px}
 .diagram{width:100%;overflow:visible}
-.who,.pin,.playbox{position:absolute;transform:translate(-50%,-50%);font:14px/1.5 var(--mono);text-align:center;white-space:nowrap}
+.who,.pin{position:absolute;transform:translate(-50%,-50%);font:14px/1.5 var(--mono);text-align:center;white-space:nowrap}
 .who{top:10%;left:50%;color:var(--accent)}
 .who span{color:var(--light)}
 .pin{top:93%}
 .pin b{font-weight:400}
 .pin span{display:block;color:var(--dim);text-transform:uppercase;font-size:11px;letter-spacing:.14em;margin-top:3px}
 .from{left:17.8%}.to{left:81.8%}
-.playbox{top:77%;left:50%}
-.travel{display:none}
-.js .travel{display:flex}
 .diagram-foot{border-top:1px solid var(--line);padding:14px 0;justify-content:space-between;color:var(--dim);font-size:11px}
 .diagram-foot a{color:var(--light)}
 .diagram-foot svg{color:var(--accent);width:16px}
 .package{transform-origin:600px 170px}
 .schematic .inbound,.schematic.return-trip .outbound{display:none}
 .schematic.return-trip .inbound{display:inline}
-.travel[aria-disabled="true"]{cursor:wait}
 /* Rack instrument */
 .power .btn{border-radius:2px}
 .power .topbar{height:76px}
@@ -286,8 +282,6 @@ code{font-family:var(--mono);color:var(--text);overflow-wrap:anywhere}
  .who{font-size:12px;top:6%}
  .pin{font-size:13px;top:96%}
  .pin span{font-size:10px}
- .travel{font-size:14px;min-height:46px;padding:0 18px}
- .playbox{top:81%}
 
  .bench{grid-template-columns:1fr}
  .instrument{border:0;border-top:1px solid var(--line);padding:14px 22px 20px;display:grid;grid-template-columns:39% 1fr;gap:0 6%;justify-items:center}
@@ -330,13 +324,11 @@ code{font-family:var(--mono);color:var(--text);overflow-wrap:anywhere}
  .blueprint p{font-size:16px;max-width:410px}
  .blueprint p br{display:none}
  .blueprint p br:after{content:" "}
- .schematic{width:111%;margin:71px 0 152px -5.5%}
+ .schematic{width:111%;margin:71px 0 76px -5.5%}
  .diagram{width:100%}
  .who{top:-15%;font-size:12px}
  .pin{top:108%;font-size:12px}
  .pin span{letter-spacing:.07em}
- .playbox{top:calc(100% + 92px)}
- .travel{min-height:48px;padding-inline:24px;font-size:15px}
  .diagram-foot span:last-child{display:none}
  .diagram-foot{font-size:10px;letter-spacing:0}
  .watt{padding-top:34px}
@@ -375,7 +367,7 @@ code{font-family:var(--mono);color:var(--text);overflow-wrap:anywhere}
  .spec{margin-top:14px}
  dl>div{grid-template-columns:1fr;gap:7px}
  .actions{gap:9px}
- .btn:not(.launch,.travel){padding-inline:14px;gap:8px;font-size:14px;min-height:46px}
+ .btn:not(.launch){padding-inline:14px;gap:8px;font-size:14px;min-height:46px}
  .actions>.plain{padding-inline:2px}
  footer{gap:18px;flex-wrap:wrap;padding:20px 0;font-size:13px}
  footer .brand{width:100%}
