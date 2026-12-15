@@ -7,17 +7,19 @@ const sleep = ms=>new Promise(resolve => setTimeout(resolve,reduced.matches?0:ms
 const easing='cubic-bezier(.22,1,.36,1)';
 const menu=$('.menu'), nav=$('#nav');
 function closeMenu(){menu.setAttribute('aria-expanded','false');nav.classList.remove('open')}
-menu.onclick=()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open')));
+menu.onclick=()=>{
+ const expanded = nav.classList.toggle('open');
+ menu.setAttribute('aria-expanded', String(expanded));
+ if(expanded) $('a',nav).focus();
+};
 nav.onclick=closeMenu;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus()}});
-const toggle=$('.draw-toggle');
-if(toggle)toggle.onclick=()=>{
- const m=toggle.closest('.machine');
- m.classList.add('touched');
- const state=m.classList.toggle('closed');
- toggle.setAttribute('aria-expanded',String(!state));
- $('span',toggle).textContent=state?'Open server':'Close server';
+if (location.protocol === 'http:' || location.protocol === 'https:') $('[data-origin]').textContent = location.origin;
+const handleHash = () => {
+ if(location.hash === '#migration' || location.hash === '#setup') $(location.hash).open = true;
 };
+addEventListener('hashchange',handleHash);
+handleHash();
 // ponytail: loops only while the diagram is on screen; stops in hidden tabs and with reduced motion.
 const graphic=$('.schematic');
 if(graphic){
@@ -284,4 +286,65 @@ servers.addEventListener('pointerout',hide);
 servers.addEventListener('focusout',hide);
 addEventListener('scroll',hide,{passive:true});
 start();
+
+// Take the initial plan once. Trying a preset never moves a VM in the editable rack.
+const previewPlan = makePlan();
+const baseline = watts();
+const source = hostOf(byName('research-ml-19')).name;
+const destination = 'compute2';
+const scene = $('.rack-scene');
+const description = $('.hero-desc');
+const intro = description.textContent;
+const toggle = $('.draw-toggle');
+const migrate = $('[data-migrate]');
+const consolidate = $('[data-consolidate]');
+const slabs = all('.slab',scene);
+const inactive = previewPlan.off.map(host => host.name);
+let mode = 'start';
+
+const showPreview = (next, expanded = true) => {
+ mode = next;
+ const saving = mode === 'plan';
+ const moved = mode === 'move';
+ const active = moved ? destination : source;
+ const open = expanded && !saving;
+ scene.classList.toggle('closed', !open);
+ scene.classList.toggle('moved', moved);
+ scene.classList.add('touched');
+ slabs.forEach(slab => {
+  slab.classList.toggle('open', open && slab.dataset.host === active);
+  slab.classList.toggle('offline', saving && inactive.includes(slab.dataset.host));
+ });
+ toggle.hidden = saving;
+ toggle.setAttribute('aria-expanded', String(open));
+ $('span',toggle).textContent = open ? 'Close server' : 'Open server';
+ $('span',migrate).textContent = moved ? 'Move it back' : 'Move a VM';
+ consolidate.textContent = saving ? 'Reset rack' : 'Consolidate';
+ $('[data-selection]').textContent = saving ? `${previewPlan.moves.length} moves` : active;
+ $('[data-active]').textContent = `${slabs.length - (saving ? inactive.length : 0)} of ${slabs.length}`;
+ $('[data-estimate]').textContent = `${fmt(saving ? previewPlan.after : baseline)} W`;
+ $('#rack-art-desc').textContent = saving ? `${inactive.join(', ')} are off in this simulation.` :
+  open ? `Server ${active} is open, showing research-ml-19.` : 'All six servers are closed.';
+ description.textContent = saving ?
+  `${previewPlan.moves.length} moves free up ${inactive.length} servers. Switching them off would save an estimated ${fmt(baseline-previewPlan.after)} W.` :
+  moved ? `research-ml-19 moved to ${destination}. All six hosts are still on, so estimated power stays the same.` : intro;
+};
+toggle.onclick = () => showPreview(mode, toggle.getAttribute('aria-expanded') !== 'true');
+migrate.onclick = () => showPreview(mode === 'move' ? 'start' : 'move');
+consolidate.onclick = () => showPreview(mode === 'plan' ? 'start' : 'plan');
+
+// Batch the point cloud into three paths so motion only composites three layers.
+const dust = $('.particles',scene);
+for(let layer=0; layer<3; layer++){
+ const path = document.createElementNS(dust.namespaceURI,'path');
+ const points = [];
+ for(let i=0;i<550;i++){
+  const drift = Math.random() ** 2 * (80 + 50*layer);
+  const x = Math.round(553 + drift + Math.random()*26);
+  const y = Math.round(140 + Math.random()*370 - drift*.58);
+  points.push(`M${x} ${y}h.1`);
+ }
+ path.setAttribute('d',points.join(''));
+ dust.append(path);
+}
 })();

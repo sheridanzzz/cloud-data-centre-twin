@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Rack preview check</title>
+<output>Checking the rack…</output>
+<iframe title="Homepage under test" width="390" height="844"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const result = document.querySelector('output');
+const check = (ok, message) => {
+  if (ok) return;
+  result.textContent = `Failed: ${message}`;
+  throw new Error(message);
+};
+frame.onload = () => {
+  const $ = selector => frame.contentDocument.querySelector(selector);
+  const selected = () => $('.slab.open')?.dataset.host;
+  const vm = '[data-id="3"] [data-vm="research-ml-19"]';
+  check(selected() === 'compute4' && $(vm), 'initial placement');
+  $('[data-migrate]').click();
+  check(selected() === 'compute2' && $(vm), 'quick migration must leave the sandbox untouched');
+  $('.draw-toggle').click();
+  check(!selected(), 'close server');
+  $('.draw-toggle').click();
+  check(selected() === 'compute2', 'reopen destination');
+  $('[data-consolidate]').click();
+  $('[data-plan]').click();
+  check($('.demo-log').textContent.includes('8 moves · 3 hosts off · 1,054 W → 775 W'), 'sandbox estimate');
+  check($('[data-estimate]').textContent === '775 W' && $('[data-active]').textContent === '3 of 6', 'preview estimate');
+  $('[data-consolidate]').click();
+  check(selected() === 'compute4' && $('[data-estimate]').textContent === '1,054 W', 'reset preview');
+  check($('[data-plan]').textContent === 'Apply plan', 'reset must preserve the pending sandbox plan');
+  result.textContent = 'Passed: rack preview and sandbox';
+};
+frame.src = '../index.html';
+</script>
+</html>
